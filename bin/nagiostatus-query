@@ -1,0 +1,22 @@
+#!/bin/bash
+# Helper script to query NagiosStatus via Unix socket
+
+SOCKET_PATH="${NAGIOSTATUS_SOCKET:-/var/log/nagios/rw/live}"
+
+if [ ! -S "$SOCKET_PATH" ]; then
+    echo "Error: Socket not found at $SOCKET_PATH" >&2
+    echo "Set NAGIOSTATUS_SOCKET environment variable to override" >&2
+    exit 1
+fi
+
+# Read query from stdin or file
+if [ -z "$1" ]; then
+    # Read from stdin
+    QUERY=$(cat)
+else
+    # Read from file
+    QUERY=$(cat "$1")
+fi
+
+# Send query to socket and display response
+echo "$QUERY" | socat - UNIX-CONNECT:"$SOCKET_PATH"

@@ -1,0 +1,215 @@
+# Example Livestatus Queries for NagiosStatus
+
+# ====================
+# Basic Host Queries
+# ====================
+
+# Get all hosts with name and state
+GET hosts
+Columns: name state address
+OutputFormat: json
+
+# Get only DOWN hosts
+GET hosts
+Columns: name state plugin_output
+Filter: state = 1
+OutputFormat: json
+
+# Get hosts sorted by name
+GET hosts
+Columns: name state
+Sort: name asc
+OutputFormat: json
+
+# ====================
+# Basic Service Queries
+# ====================
+
+# Get all services
+GET services
+Columns: host_name description state
+OutputFormat: json
+
+# Get CRITICAL services only
+GET services
+Columns: host_name description state plugin_output
+Filter: state = 2
+OutputFormat: json
+
+# Get WARNING and CRITICAL services
+GET services
+Columns: host_name description state plugin_output
+Filter: state = 1
+Filter: state = 2
+Or: 2
+OutputFormat: json
+
+# Get services for a specific host
+GET services
+Columns: description state plugin_output
+Filter: host_name = webserver01
+OutputFormat: json
+
+# ====================
+# Statistics Queries
+# ====================
+
+# Count services by state
+GET services
+Stats: state = 0
+Stats: state = 1
+Stats: state = 2
+Stats: state = 3
+
+# Count hosts by state
+GET hosts
+Stats: state = 0
+Stats: state = 1
+Stats: state = 2
+
+# ====================
+# Advanced Filtering
+# ====================
+
+# Regex filter - find all web services
+GET services
+Columns: host_name description state
+Filter: description ~ ^HTTP
+OutputFormat: json
+
+# Multiple filters (AND)
+GET services
+Columns: host_name description state plugin_output
+Filter: state = 2
+Filter: acknowledged = 0
+OutputFormat: json
+
+# Services in downtime
+GET services
+Columns: host_name description state scheduled_downtime_depth
+Filter: scheduled_downtime_depth > 0
+OutputFormat: json
+
+# ====================
+# Sorting and Limiting
+# ====================
+
+# Top 10 most recent service state changes
+GET services
+Columns: host_name description state last_state_change
+Sort: last_state_change desc
+Limit: 10
+OutputFormat: json
+
+# Skip first 10 results
+GET services
+Columns: host_name description state
+Offset: 10
+Limit: 10
+OutputFormat: json
+
+# ====================
+# Different Output Formats
+# ====================
+
+# CSV output (default)
+GET hosts
+Columns: name state
+OutputFormat: csv
+
+# JSON output
+GET hosts
+Columns: name state
+OutputFormat: json
+
+# Wrapped JSON output (includes metadata)
+GET hosts
+Columns: name state
+OutputFormat: wrapped_json
+
+# ====================
+# Other Tables
+# ====================
+
+# Get all hostgroups
+GET hostgroups
+Columns: name alias members
+OutputFormat: json
+
+# Get all servicegroups
+GET servicegroups
+Columns: name alias members
+OutputFormat: json
+
+# Get all contacts
+GET contacts
+Columns: name alias email
+OutputFormat: json
+
+# Get all downtimes
+GET downtimes
+Columns: host_name service_description author comment start_time end_time
+OutputFormat: json
+
+# Get all comments
+GET comments
+Columns: host_name service_description author comment entry_time
+OutputFormat: json
+
+# Get program status
+GET status
+Columns: nagios_pid program_start program_version notifications_enabled
+OutputFormat: json
+
+# ====================
+# Command Examples
+# ====================
+
+# Note: Commands should be sent as individual requests
+# The [timestamp] is added automatically if not provided
+
+# Acknowledge a host problem
+COMMAND [1234567890] ACKNOWLEDGE_HOST_PROBLEM;webserver01;2;1;1;admin;Working on it
+
+# Acknowledge a service problem
+COMMAND [1234567890] ACKNOWLEDGE_SVC_PROBLEM;webserver01;HTTP;2;1;1;admin;Known issue
+
+# Schedule host downtime
+COMMAND [1234567890] SCHEDULE_HOST_DOWNTIME;webserver01;1234567890;1234571490;1;0;3600;admin;Maintenance window
+
+# Schedule service downtime
+COMMAND [1234567890] SCHEDULE_SVC_DOWNTIME;webserver01;HTTP;1234567890;1234571490;1;0;3600;admin;Service maintenance
+
+# Add host comment
+COMMAND [1234567890] ADD_HOST_COMMENT;webserver01;1;admin;This is a test comment
+
+# Add service comment
+COMMAND [1234567890] ADD_SVC_COMMENT;webserver01;HTTP;1;admin;Service comment
+
+# Disable host notifications
+COMMAND [1234567890] DISABLE_HOST_NOTIFICATIONS;webserver01
+
+# Enable host notifications
+COMMAND [1234567890] ENABLE_HOST_NOTIFICATIONS;webserver01
+
+# Disable service notifications
+COMMAND [1234567890] DISABLE_SVC_NOTIFICATIONS;webserver01;HTTP
+
+# Enable service notifications
+COMMAND [1234567890] ENABLE_SVC_NOTIFICATIONS;webserver01;HTTP
+
+# Schedule forced host check
+COMMAND [1234567890] SCHEDULE_FORCED_HOST_CHECK;webserver01;1234567890
+
+# Schedule forced service check
+COMMAND [1234567890] SCHEDULE_FORCED_SVC_CHECK;webserver01;HTTP;1234567890
+
+# Process passive host check result
+COMMAND [1234567890] PROCESS_HOST_CHECK_RESULT;webserver01;0;Host is UP - ping OK
+
+# Process passive service check result
+COMMAND [1234567890] PROCESS_SERVICE_CHECK_RESULT;webserver01;HTTP;0;HTTP OK - 200 response
+
+# Global notifications
+COMMAND [1234567890] ENABLE_NOTIFICATIONS
+COMMAND [1234567890] DISABLE_NOTIFICATIONS
